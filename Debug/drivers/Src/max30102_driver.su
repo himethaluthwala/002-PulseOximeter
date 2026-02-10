@@ -1,5 +1,8 @@
-../drivers/Src/max30102_driver.c:16:13:WriteRegister	32	static
-../drivers/Src/max30102_driver.c:25:16:ReadRegister	32	static
-../drivers/Src/max30102_driver.c:36:13:ReadSample	24	static
-../drivers/Src/max30102_driver.c:60:6:MAX30102_Init	24	static
-../drivers/Src/max30102_driver.c:108:6:MAX30102_FIFORead	32	static
+../drivers/Src/max30102_driver.c:18:13:WriteRegister	32	static
+../drivers/Src/max30102_driver.c:27:16:ReadRegister	32	static
+../drivers/Src/max30102_driver.c:39:13:ReadSample	40	static
+../drivers/Src/max30102_driver.c:68:13:MovingAverageFilter	48	static
+../drivers/Src/max30102_driver.c:92:6:MAX30102_Init	24	static,ignoring_inline_asm
+../drivers/Src/max30102_driver.c:141:6:MAX30102_Reset	16	static
+../drivers/Src/max30102_driver.c:149:9:MAX30102_FIFORead	24	static
+../drivers/Src/max30102_driver.c:176:9:MAX30102_CalculateSpO2	88	static

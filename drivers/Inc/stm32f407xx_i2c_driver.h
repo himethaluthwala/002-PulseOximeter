@@ -74,12 +74,14 @@ typedef struct
 #define I2C_FLAG_BTF					(1 << I2C_SR1_BTF)
 #define I2C_FLAG_STOPF					(1 << I2C_SR1_STOPF)
 #define I2C_FLAG_RXNE					(1 << I2C_SR1_RXNE)
-#define I2C_FLAG_TXE					(1 << I2C_SR1_TXE
+#define I2C_FLAG_TXE					(1 << I2C_SR1_TXE)
 #define I2C_FLAG_BERR					(1 << I2C_SR1_BERR)
 #define I2C_FLAG_ARLO					(1 << I2C_SR1_ARLO)
 #define I2C_FLAG_AF						(1 << I2C_SR1_AF)
 #define I2C_FLAG_OVR					(1 << I2C_SR1_OVR)
 #define I2C_FLAG_TIMEOUT				(1 << I2C_SR1_TIMEOUT)
+
+#define I2C_FLAG_BUSY					(1 << I2C_SR2_BUSY)
 
 #define I2C_DISABLE_SR					0
 #define I2C_ENABLE_SR					1
@@ -141,10 +143,14 @@ uint8_t I2C_SlaveReceiveData(I2C_RegDef_t* pI2C);
 
 /* Other */
 
-uint8_t I2C_GetFlagStatus(I2C_RegDef_t *pI2Cx, uint32_t FlagName);
+uint8_t I2C_GetSR1FlagStatus(I2C_RegDef_t *pI2Cx, uint32_t FlagName);
+uint8_t I2C_GetSR2FlagStatus(I2C_RegDef_t *pI2Cx, uint32_t FlagName);
 void I2C_PeripheralControl(I2C_RegDef_t *pI2Cx, uint8_t EnOrDi);
 void I2C_ManageACK(I2C_RegDef_t *pI2Cx, uint8_t EnorDi);
 void I2C_GenerateStopCondition(I2C_RegDef_t* pI2Cx);
+
+uint8_t I2C_bus_scan(I2C_Handle_t* pI2CHandle);
+void I2C_WakeupBus(I2C_Handle_t* pI2CHandle, uint8_t SlaveAddr);
 
 
 /* Application Callback */

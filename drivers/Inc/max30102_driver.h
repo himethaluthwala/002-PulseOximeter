@@ -20,6 +20,13 @@
 #define MAX30102_PARTID			0x15
 
 
+/*
+ * Maximum number of samples for the IR and RED buffers
+ */
+
+#define SAMPLE_MAX				100
+
+
 /********************************************************************************/
 
 /* MAX30102 register addresses */
@@ -61,9 +68,9 @@ typedef struct
 
 typedef struct
 {
-    uint32_t red[32];
-    uint32_t ir[32];
-    uint8_t count;
+    uint32_t 	red[SAMPLE_MAX];
+    uint32_t 	ir[SAMPLE_MAX];
+    uint8_t 	count;
 }MAX30102_SampleBuffer_t;
 
 
@@ -156,6 +163,7 @@ void MAX30102_Init(MAX30102_Handle_t* pMAXHandle);
 void MAX30102_Reset(MAX30102_Handle_t* pMAXHandle);
 
 uint8_t MAX30102_FIFORead(MAX30102_Handle_t* pMAXHandle);
+uint8_t MAX30102_CalculateSpO2(MAX30102_Handle_t* pMAXHandle);
 
 
 

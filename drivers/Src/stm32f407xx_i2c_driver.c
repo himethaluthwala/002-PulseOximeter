@@ -19,28 +19,51 @@ static void I2C_ExecuteAddressPhase(I2C_RegDef_t* pI2Cx, uint8_t SlaveAddr, uint
 static void I2C_ClearADDRFlag(I2C_Handle_t *pI2CHandle);
 static void I2C_MasterHandleRXNEInterrupt(I2C_Handle_t *pI2CHandle);
 static void I2C_MasterHandleTXNEInterrupt(I2C_Handle_t *pI2CHandle);
+static void Delay(uint32_t msDelay);
+
+
+static void Delay(uint32_t msDelay) {
+
+    volatile uint32_t i;
+
+    while (msDelay--)
+    {
+        for (i = 0; i < 16000; i++) {
+            __NOP();  // one cycle no-op to make sure compiler can’t remove it
+        }
+    }
+
+}
 
 
 static void I2C_GenerateStartCondition(I2C_RegDef_t* pI2Cx) {
 
 	pI2Cx->CR1 |= (1 << I2C_CR1_START);
+
 }
+
 
 void I2C_GenerateStopCondition(I2C_RegDef_t* pI2Cx) {
 
 	pI2Cx->CR1 |= (1 << I2C_CR1_STOP);
+
 }
+
 
 static void I2C_ExecuteAddressPhase(I2C_RegDef_t* pI2Cx, uint8_t SlaveAddr, uint8_t RorW) {
 
 	SlaveAddr = (SlaveAddr << 1);		// shift left to make space for r/w bit
-	if (RorW == 1) { 		// read
+
+	if (RorW == READ) {
 		SlaveAddr |= (1);
-	} else {				// write
+	} else {		// write
 		SlaveAddr &= ~(1);
 	}
+
 	pI2Cx->DR = SlaveAddr;
+
 }
+
 
 static void I2C_ClearADDRFlag(I2C_Handle_t *pI2CHandle) {
 
@@ -69,7 +92,9 @@ static void I2C_ClearADDRFlag(I2C_Handle_t *pI2CHandle) {
 		dummy_read = pI2CHandle->pI2Cx->SR1;
 		dummy_read = pI2CHandle->pI2Cx->SR2;
 	}
+
 }
+
 
 uint32_t RCC_GetPLLOutputClock() {
 
@@ -135,9 +160,14 @@ uint32_t RCC_GetPCL1Value(void) {
 void I2C_Init(I2C_Handle_t *pI2CHandle) {
 
 	uint32_t tempreg = 0;
+	uint16_t ccr_value = 0;
 	uint8_t trise;
 
 	I2C_PeriClockControl(pI2CHandle->pI2Cx, ENABLE);
+
+	// reset the peripheral
+	pI2CHandle->pI2Cx->CR1 |= (1 << I2C_CR1_SWRST);
+	pI2CHandle->pI2Cx->CR1 &= ~(1 << I2C_CR1_SWRST);
 
 	// enable the ACK control bit
 	tempreg |= (pI2CHandle->I2C_Config.I2C_ACKControl << I2C_CR1_ACK);
@@ -155,7 +185,6 @@ void I2C_Init(I2C_Handle_t *pI2CHandle) {
 	pI2CHandle->pI2Cx->OAR1 = tempreg;
 
 	// configure the speed of the serial clock
-	uint16_t ccr_value = 0;
 	tempreg = 0;
 	if (pI2CHandle->I2C_Config.I2C_SCLSpeed == I2C_SCL_SPEED_SM) {
 		// standard mode
@@ -186,6 +215,7 @@ void I2C_Init(I2C_Handle_t *pI2CHandle) {
 		trise = ((RCC_GetPCL1Value() * 300) / 1000000000U) + 1;
 	}
 	pI2CHandle->pI2Cx->TRISE = (trise & 0x3F);		// masked all other bits except first 5
+
 }
 
 
@@ -213,6 +243,7 @@ void I2C_DeInit(I2C_RegDef_t *pI2Cx) {
 	else if (pI2Cx == I2C3) {
 		I2C3_REG_RESET();
 	}
+
 }
 
 
@@ -262,6 +293,7 @@ void I2C_PeriClockControl(I2C_RegDef_t *pI2Cx, uint8_t EnorDi) {
 			I2C3_PCLK_DI();
 		}
 	}
+
 }
 
 
@@ -286,6 +318,68 @@ void I2C_PeripheralControl(I2C_RegDef_t *pI2Cx, uint8_t EnOrDi) {
 	} else {
 		pI2Cx->CR1 &= ~(1 << I2C_CR1_PE);
 	}
+
+}
+
+
+uint8_t I2C_bus_scan(I2C_Handle_t* pI2CHandle) {
+
+	uint8_t found_ack = 0;
+
+	for (uint8_t addr = 1; addr < 127; addr++) {
+	    I2C_GenerateStartCondition(pI2CHandle->pI2Cx);
+
+	    while(!I2C_GetSR1FlagStatus(pI2CHandle->pI2Cx, I2C_FLAG_SB));
+
+	    I2C_ExecuteAddressPhase(pI2CHandle->pI2Cx, 0x57, WRITE);
+
+	    //while(!I2C_GetSR1FlagStatus(pI2CHandle->pI2Cx, I2C_FLAG_ADDR) && !I2C_GetSR1FlagStatus(pI2CHandle->pI2Cx, I2C_FLAG_AF));
+
+	    while (1) {
+	    	if (pI2CHandle->pI2Cx->SR1 & I2C_FLAG_ADDR) {
+	    		found_ack = addr;
+	    		I2C_ClearADDRFlag(pI2CHandle);
+	    		I2C_GenerateStopCondition(pI2CHandle->pI2Cx);
+	    		return found_ack;
+	    	}
+	    	else if (pI2CHandle->pI2Cx->SR1 & I2C_FLAG_AF) {
+	    		pI2CHandle->pI2Cx->SR1 &= ~(1 << I2C_SR1_AF);	// clear AF flag
+	    		I2C_GenerateStopCondition(pI2CHandle->pI2Cx);
+	    		break;
+	    	}
+	    }
+	}
+
+	return found_ack;
+
+}
+
+
+void I2C_WakeupBus(I2C_Handle_t* pI2CHandle, uint8_t SlaveAddr) {
+
+	// wait for bus to be free
+	while (I2C_GetSR1FlagStatus(pI2CHandle->pI2Cx, I2C_FLAG_BUSY));
+
+	I2C_GenerateStartCondition(pI2CHandle->pI2Cx);
+
+	// wait for start bit to be set
+	while (!I2C_GetSR1FlagStatus(pI2CHandle->pI2Cx, I2C_FLAG_SB));
+
+	I2C_ExecuteAddressPhase(pI2CHandle->pI2Cx, SlaveAddr, WRITE);
+
+	Delay(1);
+
+	if (I2C_GetSR1FlagStatus(pI2CHandle->pI2Cx, I2C_FLAG_ADDR)) {
+		// ACK received
+		I2C_ClearADDRFlag(pI2CHandle);
+	}
+	else if (I2C_GetSR1FlagStatus(pI2CHandle->pI2Cx, I2C_FLAG_AF)) {
+		// NACK received
+		pI2CHandle->pI2Cx->SR1 &= ~(1 << I2C_SR1_AF);	// clear ACK failure
+	}
+
+	I2C_GenerateStopCondition(pI2CHandle->pI2Cx);
+
 }
 
 
@@ -298,6 +392,7 @@ void I2C_PeripheralControl(I2C_RegDef_t *pI2Cx, uint8_t EnOrDi) {
  * Parameter 2:				Pointer to the transmission buffer
  * Parameter 3:				Length of data to be sent
  * Parameter 4:				Address of the slave (7 bits)
+ * Parameter 5: 			Repeated start (enable / disable)
  *
  * Return:					None
  *
@@ -312,34 +407,36 @@ void I2C_MasterSendData(I2C_Handle_t *pI2CHandle, uint8_t* pTxbuffer, uint32_t L
 
 	// 2. confirm that start generation is completed by checking the SB flag in the SR1
 	//	  (until SB is cleared, the SCL will be stretched)
-	while (!I2C_GetFlagStatus(pI2CHandle->pI2Cx, I2C_FLAG_SB));
+	while (I2C_GetSR1FlagStatus(pI2CHandle->pI2Cx, I2C_FLAG_SB) == FLAG_RESET);
 
 	// 3. send the address of the slave with r/w bit to w(0)
 	I2C_ExecuteAddressPhase(pI2CHandle->pI2Cx, SlaveAddr, WRITE);
 
 	// 4. confirm the address phase is completed by checking the ADDR flag in the SR1
-	while (!I2C_GetFlagStatus(pI2CHandle->pI2Cx, I2C_FLAG_ADDR));
+	while (!I2C_GetSR1FlagStatus(pI2CHandle->pI2Cx, I2C_FLAG_ADDR));
 
 	// 5. clear ADDR flag
 	I2C_ClearADDRFlag(pI2CHandle);
 
 	// 6. send the data until Len becomes 0
 	while (Len > 0) {
-		while (!I2C_GetFlagStatus(pI2CHandle->pI2Cx, I2C_FLAG_TXE)));
+		while (!I2C_GetSR1FlagStatus(pI2CHandle->pI2Cx, I2C_FLAG_TXE));
 		pI2CHandle->pI2Cx->DR = *pTxbuffer;
 		pTxbuffer++;
 		Len--;
 	}
 
 	// 7. wait until TXE = 1 and BTF = 1 (DR and SR are empty)
-	while (!I2C_GetFlagStatus(pI2CHandle->pI2Cx, I2C_FLAG_TXE)));
-	while (!I2C_GetFlagStatus(pI2CHandle->pI2Cx, I2C_FLAG_BTF));
+	while (!I2C_GetSR1FlagStatus(pI2CHandle->pI2Cx, I2C_FLAG_TXE));
+	while (!I2C_GetSR1FlagStatus(pI2CHandle->pI2Cx, I2C_FLAG_BTF));
 
 	// 8. generate stop condition
 	if (Sr == I2C_DISABLE_SR) {
 		I2C_GenerateStopCondition(pI2CHandle->pI2Cx);
 	}
+
 }
+
 
 
 /*
@@ -351,6 +448,7 @@ void I2C_MasterSendData(I2C_Handle_t *pI2CHandle, uint8_t* pTxbuffer, uint32_t L
  * Parameter 2:				Pointer to the reception buffer
  * Parameter 3:				Length of data to be received
  * Parameter 4:				Address of the slave (7 bits)
+ * Parameter 5:				Repeated start (enable / disable)
  *
  * Return:					None
  *
@@ -364,13 +462,13 @@ void I2C_MasterReceiveData(I2C_Handle_t *pI2CHandle, uint8_t *pRxbuffer, uint32_
 	I2C_GenerateStartCondition(pI2CHandle->pI2Cx);
 
 	// 2. confirm that start generation is completed by checking the SB flag in SR1
-	while(!I2C_GetFlagStatus(pI2CHandle->pI2Cx, I2C_FLAG_SB));
+	while(!I2C_GetSR1FlagStatus(pI2CHandle->pI2Cx, I2C_FLAG_SB));
 
 	// 3. send the address of the slave with the r/w bit set to R(1) (8 bits)
 	I2C_ExecuteAddressPhase(pI2CHandle->pI2Cx, SlaveAddr, READ);
 
 	// 4. wait until the address phase is complete by checking the ADDR flag in SR1
-	while(!I2C_GetFlagStatus(pI2CHandle->pI2Cx, I2C_FLAG_ADDR));
+	while(!I2C_GetSR1FlagStatus(pI2CHandle->pI2Cx, I2C_FLAG_ADDR));
 
 	// 5. read data from slave
 	if (Len == 1) {		// only 1 byte
@@ -381,7 +479,7 @@ void I2C_MasterReceiveData(I2C_Handle_t *pI2CHandle, uint8_t *pRxbuffer, uint32_
 		I2C_ClearADDRFlag(pI2CHandle);
 
 		// wait until RXNE = 1
-		while(!I2C_GetFlagStatus(pI2CHandle->pI2Cx, I2C_FLAG_RXNE));
+		while(!I2C_GetSR1FlagStatus(pI2CHandle->pI2Cx, I2C_FLAG_RXNE));
 
 		// generate stop condition
 		if (Sr == I2C_DISABLE_SR) {
@@ -399,7 +497,7 @@ void I2C_MasterReceiveData(I2C_Handle_t *pI2CHandle, uint8_t *pRxbuffer, uint32_
 		// read data until Len becomes 0
 		for (uint32_t i = Len; i > 0; i--) {
 			// wait until RXNE = 1
-			while(!I2C_GetFlagStatus(pI2CHandle->pI2Cx, I2C_FLAG_RXNE));
+			while(!I2C_GetSR1FlagStatus(pI2CHandle->pI2Cx, I2C_FLAG_RXNE));
 
 			if (i == 2) { 		// generate stop condition at last 2 bytes
 				// disable the ACK
@@ -558,12 +656,12 @@ uint8_t I2C_SlaveReceiveData(I2C_RegDef_t* pI2C) {
 
 
 /*
- * Function name:			I2C_GetFlagStatus
+ * Function name:			I2C_GetSR1FlagStatus
  *
- * Description:				Checks the status of the provided flag in the I2Cx SR register
+ * Description:				Checks the status of the provided flag in the I2Cx SR1 register
  *
  * Parameter 1:				Base address of the I2Cx peripheral
- * Parameter 2:				Name of flag to be checked
+ * Parameter 2:				Name of SR1 flag to be checked
  *
  * Return:					1 or 0
  *
@@ -571,9 +669,33 @@ uint8_t I2C_SlaveReceiveData(I2C_RegDef_t* pI2C) {
  *
  */
 
-uint8_t I2C_GetFlagStatus(I2C_RegDef_t *pI2Cx, uint32_t FlagName) {
+uint8_t I2C_GetSR1FlagStatus(I2C_RegDef_t* pI2Cx, uint32_t FlagName) {
 
-	if ((pI2Cx->SR1 & FlagName) || (pI2Cx->SR2 & FlagName)) {
+	if (pI2Cx->SR1 & FlagName) {
+		return FLAG_SET;
+	}
+	return FLAG_RESET;
+
+}
+
+
+/*
+ * Function name:			I2C_GetSR2FlagStatus
+ *
+ * Description:				Checks the status of the provided flag in the I2Cx SR2 register
+ *
+ * Parameter 1:				Base address of the I2Cx peripheral
+ * Parameter 2:				Name of SR2 flag to be checked
+ *
+ * Return:					1 or 0
+ *
+ * Notes:					None
+ *
+ */
+
+uint8_t I2C_GetSR2FlagStatus(I2C_RegDef_t* pI2Cx, uint32_t FlagName) {
+
+	if (pI2Cx->SR2 & FlagName) {
 		return FLAG_SET;
 	}
 	return FLAG_RESET;

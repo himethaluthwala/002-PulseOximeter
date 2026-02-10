@@ -15,6 +15,9 @@
 //#include "core_cm4.h"
 
 
+#define __NOP()         __asm volatile ("nop")
+
+
 /********************************************************************************/
 
 /* PROCESSOR SPECIFIC DETAILS - ARM CORTEX M4 */

@@ -60,8 +60,8 @@ all: main-build
 main-build: PulseOximeter.elf secondary-outputs
 
 # Tool invocations
-PulseOximeter.elf PulseOximeter.map: $(OBJS) $(USER_OBJS) /Users/himethaluthwala/Desktop/Microcontroller/PulseOximeter/STM32F407VGTX_FLASH.ld makefile objects.list $(OPTIONAL_TOOL_DEPS)
-	arm-none-eabi-gcc -o "PulseOximeter.elf" @"objects.list" $(USER_OBJS) $(LIBS) -mcpu=cortex-m4 -T"/Users/himethaluthwala/Desktop/Microcontroller/PulseOximeter/STM32F407VGTX_FLASH.ld" --specs=nosys.specs -Wl,-Map="PulseOximeter.map" -Wl,--gc-sections -static --specs=nano.specs -mfloat-abi=soft -mthumb -Wl,--start-group -lc -lm -Wl,--end-group
+PulseOximeter.elf PulseOximeter.map: $(OBJS) $(USER_OBJS) /Users/himethaluthwala/Documents/Microcontroller/PulseOximeter/STM32F407VGTX_FLASH.ld makefile objects.list $(OPTIONAL_TOOL_DEPS)
+	arm-none-eabi-gcc -o "PulseOximeter.elf" @"objects.list" $(USER_OBJS) $(LIBS) -mcpu=cortex-m4 -T"/Users/himethaluthwala/Documents/Microcontroller/PulseOximeter/STM32F407VGTX_FLASH.ld" --specs=nosys.specs -Wl,-Map="PulseOximeter.map" -Wl,--gc-sections -static --specs=nano.specs -mfloat-abi=soft -mthumb -Wl,--start-group -lc -lm -Wl,--end-group
 	@echo 'Finished building target: $@'
 	@echo ' '
 
