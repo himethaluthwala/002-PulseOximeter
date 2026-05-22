@@ -5,5 +5,6 @@
 ../Src/main.c:141:6:I2C2_GPIO_Inits	1
 ../Src/main.c:165:6:I2C2_Inits	1
 ../Src/main.c:180:6:Sensor_Init	1
-../Src/main.c:192:5:main	1
-../Src/main.c:250:6:EXTI0_IRQHandler	1
+../Src/main.c:192:6:Test_FIFORead	2
+../Src/main.c:208:5:main	2
+../Src/main.c:266:6:EXTI0_IRQHandler	1

@@ -1,8 +1,8 @@
-../drivers/Src/max30102_driver.c:18:13:WriteRegister	1
-../drivers/Src/max30102_driver.c:27:16:ReadRegister	1
-../drivers/Src/max30102_driver.c:39:13:ReadSample	1
-../drivers/Src/max30102_driver.c:68:13:MovingAverageFilter	3
-../drivers/Src/max30102_driver.c:92:6:MAX30102_Init	3
-../drivers/Src/max30102_driver.c:141:6:MAX30102_Reset	1
-../drivers/Src/max30102_driver.c:149:9:MAX30102_FIFORead	5
-../drivers/Src/max30102_driver.c:176:9:MAX30102_CalculateSpO2	12
+../drivers/Src/max30102_driver.c:27:13:WriteRegister	1
+../drivers/Src/max30102_driver.c:50:16:ReadRegister	1
+../drivers/Src/max30102_driver.c:75:13:ReadSample	1
+../drivers/Src/max30102_driver.c:117:13:MovingAverageFilter	3
+../drivers/Src/max30102_driver.c:150:6:MAX30102_Init	3
+../drivers/Src/max30102_driver.c:211:6:MAX30102_Reset	1
+../drivers/Src/max30102_driver.c:231:9:MAX30102_FIFORead	8
+../drivers/Src/max30102_driver.c:283:10:MAX30102_CalculateSpO2	12

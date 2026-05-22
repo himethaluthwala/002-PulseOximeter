@@ -24,7 +24,9 @@
  * Maximum number of samples for the IR and RED buffers
  */
 
-#define SAMPLE_MAX				100
+#define SAMPLE_MAX		100
+
+#define FIFO_MAX		32
 
 
 /********************************************************************************/
@@ -68,9 +70,9 @@ typedef struct
 
 typedef struct
 {
-    uint32_t 	red[SAMPLE_MAX];
-    uint32_t 	ir[SAMPLE_MAX];
-    uint8_t 	count;
+    uint32_t 	red[SAMPLE_MAX];	// buffer to store raw red LED values
+    uint32_t 	ir[SAMPLE_MAX];		// buffer to store raw IR LED values
+    uint8_t 	count;				// number of samples
 }MAX30102_SampleBuffer_t;
 
 
@@ -163,9 +165,7 @@ void MAX30102_Init(MAX30102_Handle_t* pMAXHandle);
 void MAX30102_Reset(MAX30102_Handle_t* pMAXHandle);
 
 uint8_t MAX30102_FIFORead(MAX30102_Handle_t* pMAXHandle);
-uint8_t MAX30102_CalculateSpO2(MAX30102_Handle_t* pMAXHandle);
-
-
+uint32_t MAX30102_CalculateSpO2(MAX30102_Handle_t* pMAXHandle);
 
 
 #endif /* INC_MAX30102_DRIVER_H_ */

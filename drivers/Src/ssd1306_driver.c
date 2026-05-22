@@ -9,11 +9,6 @@
 #include <ssd1306_driver.h>
 
 
-static void CommandConfig(SSD1306_Handle_t *pHandle);
-static void BufferDrawChar(const uint8_t* glyph, uint8_t col, uint8_t page);
-static void UpdateScreen(SSD1306_Handle_t* pHandle);
-static const uint8_t* GetGlyph(char c);
-
 static uint8_t ssd1306_buffer[SSD1306_WIDTH * SSD1306_HEIGHT / 8];
 
 static const uint8_t Init_Seq[] = {
@@ -95,7 +90,6 @@ static const uint8_t Font16x24[][48] = {
 
 };
 
-
 void delay(uint32_t msDelay) {
 
     volatile uint32_t i;
@@ -159,10 +153,10 @@ static void CommandConfig(SSD1306_Handle_t *pHandle) {
 
 static void BufferDrawChar(const uint8_t* glyph, uint8_t col, uint8_t page) {
 
-	for (uint8_t page_offset = 0; page_offset < FONT16X24_HEIGHT; page_offset++) {
-		for (uint8_t col_offset = 0; col_offset < FONT16X24_WIDTH; col_offset++) {
-			uint32_t buffer_index = (col + col_offset) + ((page + page_offset) * SSD1306_WIDTH);
-			uint32_t glyph_index = (page_offset * FONT16X24_WIDTH) + col_offset; 		// page-major format
+	for (uint8_t page_offset = 0; page_offset < FONT16X24_HEIGHT; ++page_offset) {
+		for (uint8_t col_offset = 0; col_offset < FONT16X24_WIDTH; ++col_offset) {
+			uint8_t buffer_index = (col + col_offset) + ((page + page_offset) * SSD1306_WIDTH);
+			uint8_t glyph_index = (page_offset * FONT16X24_WIDTH) + col_offset; 		// page-major format
 			ssd1306_buffer[buffer_index] = glyph[glyph_index];
 		}
 	}
@@ -222,7 +216,7 @@ static void UpdateScreen(SSD1306_Handle_t* pHandle) {
  *
  */
 
-static const uint8_t* GetGlyph(char c) {
+static const uint8_t* GetGlyph(const char c) {
 
 	if (c >= '0' && c <= '9') {
 		return Font16x24[c - '0'];
@@ -310,16 +304,20 @@ void SSD1306_PowerDown(SSD1306_Handle_t* pHandle) {
  *
  */
 
-void SSD1306_DisplayValue(SSD1306_Handle_t* pHandle, uint8_t value) {
+void SSD1306_DisplayValue(SSD1306_Handle_t* pHandle, const uint8_t value) {
 
     memset(ssd1306_buffer, 0x00, sizeof(ssd1306_buffer));
 
     uint8_t tens = value / 10;
     uint8_t ones = value % 10;
 
-    BufferDrawChar(GetGlyph('0' + tens), 0, 0);
-    BufferDrawChar(GetGlyph('0' + ones), 17, 0);
-    BufferDrawChar(GetGlyph('%'), 34, 0);
+    if (value == 100)
+    	BufferDrawChar(GetGlyph('0' + 1), 0, 0);
+    if (value >= 10)
+    	BufferDrawChar(GetGlyph('0' + tens), 17, 0);
+
+    BufferDrawChar(GetGlyph('0' + ones), 34, 0);
+    BufferDrawChar(GetGlyph('%'), 51, 0);
 
 	UpdateScreen(pHandle);
 
@@ -368,7 +366,7 @@ void SSD1306_SendCommand(SSD1306_Handle_t* pHandle, uint8_t command) {
  */
 
 
-void SSD1306_SendData(SSD1306_Handle_t* pHandle, uint8_t* pData, uint32_t Len) {
+void SSD1306_SendData(SSD1306_Handle_t* pHandle, uint8_t* pData, const uint32_t Len) {
 
 	// pull DC pin high for data
 	GPIO_WriteToOuputPin(pHandle->DC_Handle.pGPIOx, pHandle->DC_Handle.GPIO_PinConfig.GPIO_PinNumber, HIGH);

@@ -189,10 +189,27 @@ void Sensor_Init(void) {
 }
 
 
+void Test_FIFORead(void) {
+
+	MAX30102Handle.SampleBuffer.count = 0;
+
+	while (MAX30102Handle.SampleBuffer.count < 50) {
+		MAX30102_FIFORead(&MAX30102Handle);
+		delay(10);
+	}
+
+	// breakpoint here
+
+	__NOP();
+
+}
+
+
 int main(void) {
 
-	/*uint8_t value = 98;
+	uint8_t last_spo2;
 
+	/*
 	// initialise SPI2 peripheral
 	SPI2_GPIO_Inits();
 	SPI2_Inits();
@@ -205,10 +222,7 @@ int main(void) {
 
 	// initialise the user button
 	UserButton_GPIO_Inits();
-
-	// write a value into the buffer and display it on the screen
-	delay(100);
-	SSD1306_DisplayValue(&SSD1306Handle, value);*/
+	*/
 
 	// initialise I2C1 peripheral
 	I2C2_GPIO_Inits();
@@ -226,18 +240,20 @@ int main(void) {
 
 	// main loop
 	while (1) {
-
-		delay(100);
-
+		// read raw red and IR values
 		MAX30102_FIFORead(&MAX30102Handle);
 
-		delay(100);
-
-		SSD1306_DisplayValue(&SSD1306Handle, MAX30102_CalculateSpO2(&MAX30102Handle));
+		// calculate and display current SpO2
+		if (MAX30102Handle.SampleBuffer.count == SAMPLE_MAX) {
+			uint8_t current_spo2 = MAX30102_CalculateSpO2(&MAX30102Handle);
+			break;
+			//if (current_spo2 != last_spo2)
+			//	SSD1306_DisplayValue(&SSD1306Handle, spo2_value);
+		}
 
 	}
 
-	delay(500);
+	delay(50);
 
 	MAX30102_Reset(&MAX30102Handle);
 	I2C_DeInit(MAX30102Handle.I2CHandle.pI2Cx);
@@ -249,7 +265,7 @@ int main(void) {
 
 void EXTI0_IRQHandler(void) {
 
-	delay(200);		// 200ms delay to avoid button de-bouncing
+	delay(100);		// 200ms delay to avoid button de-bouncing
 	GPIO_IRQHandling(GPIO_PIN_NO_0);
 
 	// power down display

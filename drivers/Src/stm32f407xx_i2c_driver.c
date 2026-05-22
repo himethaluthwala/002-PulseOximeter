@@ -400,7 +400,7 @@ void I2C_WakeupBus(I2C_Handle_t* pI2CHandle, uint8_t SlaveAddr) {
  *
  */
 
-void I2C_MasterSendData(I2C_Handle_t *pI2CHandle, uint8_t* pTxbuffer, uint32_t Len, uint8_t SlaveAddr, uint8_t Sr) {
+void I2C_MasterSendData(I2C_Handle_t* pI2CHandle, uint8_t* pTxbuffer, uint32_t Len, uint8_t SlaveAddr, uint8_t Sr) {
 
 	// 1. generate the start condition
 	I2C_GenerateStartCondition(pI2CHandle->pI2Cx);

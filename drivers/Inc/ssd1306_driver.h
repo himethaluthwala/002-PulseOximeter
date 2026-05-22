@@ -102,10 +102,10 @@ typedef struct
 void SSD1306_Init(SSD1306_Handle_t *pHandle);
 void SSD1306_PowerDown(SSD1306_Handle_t *pHandle);
 
-void SSD1306_DisplayValue(SSD1306_Handle_t *pHandle, uint8_t value);
+void SSD1306_DisplayValue(SSD1306_Handle_t *pHandle, const uint8_t value);
 
 void SSD1306_SendCommand(SSD1306_Handle_t *pHandle, uint8_t command);
-void SSD1306_SendData(SSD1306_Handle_t *pHandle, uint8_t *pData, uint32_t Len);
+void SSD1306_SendData(SSD1306_Handle_t *pHandle, uint8_t *pData, const uint32_t Len);
 
 /* Other */
 
