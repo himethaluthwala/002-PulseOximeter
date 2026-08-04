@@ -189,22 +189,6 @@ void Sensor_Init(void) {
 }
 
 
-void Test_FIFORead(void) {
-
-	MAX30102Handle.SampleBuffer.count = 0;
-
-	while (MAX30102Handle.SampleBuffer.count < 50) {
-		MAX30102_FIFORead(&MAX30102Handle);
-		delay(10);
-	}
-
-	// breakpoint here
-
-	__NOP();
-
-}
-
-
 int main(void) {
 
 	uint8_t last_spo2;
