@@ -219,4 +219,4 @@ The system runs from the default **16 MHz HSI** clock. SPI2 runs at 4 MHz and I2
 
 ## Author
 
-**Himeth Aluthwala** | [Email](himethaluthwala@gmail.com) | [LinkedIn](https://www.linkedin.com/in/himeth-aluthwala-b7b8ab27a/) 
+**Himeth Aluthwala** | [Email](mailto:himethaluthwala@gmail.com) | [LinkedIn](https://www.linkedin.com/in/himeth-aluthwala-b7b8ab27a/) 
