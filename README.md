@@ -87,7 +87,7 @@ The firmware is layered so that each level depends only on the one below it:
 - Configurable clock prescaler, CPOL/CPHA, 8/16-bit frames, software slave management (SSM/SSI/SSOE).
 - Blocking send/receive plus interrupt-driven TX/RX with TXE, RXNE and overrun (OVR) handling.
 
-### I²C (`stm32f407xx_i2c_driver.c`)
+### I2C (`stm32f407xx_i2c_driver.c`)
 - Standard (100 kHz) and Fast Mode (200/400 kHz) with duty-cycle selection; CCR and TRISE computed from the APB1 clock.
 - Master transmit/receive with **repeated-start** support, which register reads need (write the register address, then repeated-start into a read).
 - Handling of the STM32F4 single-byte and multi-byte receive sequences (ACK/NACK and STOP timing).
@@ -144,13 +144,13 @@ All of this runs in **fixed-point integer arithmetic**. Intermediate ratios are 
 
 | Component | Status |
 |---|---|
-| Device header (`stm32f407xx.h`) | ✅ Complete |
-| GPIO driver | ✅ Complete, tested |
-| SPI driver | ✅ Complete, tested with SSD1306 |
-| I2C driver | ✅ Complete, tested with MAX30102 |
-| SSD1306 driver | ✅ Complete, rendering verified on hardware |
-| MAX30102 driver | ✅ Complete, tested on hardware |
-| Sensor ↔ display integration | 🚧 In progress |
+| Device header (`stm32f407xx.h`) | Complete |
+| GPIO driver | Complete, tested |
+| SPI driver | Complete, tested with SSD1306 |
+| I2C driver | Complete, tested with MAX30102 |
+| SSD1306 driver | Complete, rendering verified on hardware |
+| MAX30102 driver | Complete, tested on hardware |
+| Sensor ↔ display integration | In progress |
 
 ### Roadmap
 - [ ] Integrate the live SpO2 reading with the OLED display.
@@ -219,6 +219,4 @@ The system runs from the default **16 MHz HSI** clock. SPI2 runs at 4 MHz and I2
 
 ## Author
 
-**Himeth Aluthwala**
-Email: himethaluthwala@gmail.com 
-LinkedIn: [Himeth Aluthwala](https://www.linkedin.com/in/himeth-aluthwala-b7b8ab27a/)
+**Himeth Aluthwala** | [Email](himethaluthwala@gmail.com) | [LinkedIn](https://www.linkedin.com/in/himeth-aluthwala-b7b8ab27a/) 
