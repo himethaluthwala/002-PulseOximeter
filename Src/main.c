@@ -191,9 +191,9 @@ void Sensor_Init(void) {
 
 int main(void) {
 
-	uint8_t last_spo2;
+	uint8_t last_spo2 = 0;
+	uint8_t current_spo2;
 
-	/*
 	// initialise SPI2 peripheral
 	SPI2_GPIO_Inits();
 	SPI2_Inits();
@@ -206,9 +206,8 @@ int main(void) {
 
 	// initialise the user button
 	UserButton_GPIO_Inits();
-	*/
 
-	// initialise I2C1 peripheral
+	// initialise I2C2 peripheral
 	I2C2_GPIO_Inits();
 	I2C2_Inits();
 	I2C_PeripheralControl(I2C2, ENABLE);
@@ -229,18 +228,18 @@ int main(void) {
 
 		// calculate and display current SpO2
 		if (MAX30102Handle.SampleBuffer.count == SAMPLE_MAX) {
-			uint8_t current_spo2 = MAX30102_CalculateSpO2(&MAX30102Handle);
-			break;
-			//if (current_spo2 != last_spo2)
-			//	SSD1306_DisplayValue(&SSD1306Handle, spo2_value);
+			current_spo2 = (uint8_t)MAX30102_CalculateSpO2(&MAX30102Handle);
+			if (current_spo2 != last_spo2)
+				SSD1306_DisplayValue(&SSD1306Handle, current_spo2);
+			last_spo2 = current_spo2;
 		}
-
+		
 	}
 
 	delay(50);
-
-	MAX30102_Reset(&MAX30102Handle);
-	I2C_DeInit(MAX30102Handle.I2CHandle.pI2Cx);
+	
+	MAX30102_Reset(&MAX30102Handle);					// reset sensor
+	I2C_DeInit(MAX30102Handle.I2CHandle.pI2Cx);			// deinitialise I2C2
 
 	return 0;
 
@@ -249,10 +248,9 @@ int main(void) {
 
 void EXTI0_IRQHandler(void) {
 
-	delay(100);		// 200ms delay to avoid button de-bouncing
+	delay(100);		// 100ms delay to avoid button de-bouncing
 	GPIO_IRQHandling(GPIO_PIN_NO_0);
 
-	// power down display
-	SSD1306_PowerDown(&SSD1306Handle);
-
+	SSD1306_PowerDown(&SSD1306Handle);					// power down display
+	
 }
