@@ -358,7 +358,7 @@ uint8_t I2C_bus_scan(I2C_Handle_t* pI2CHandle) {
 void I2C_WakeupBus(I2C_Handle_t* pI2CHandle, uint8_t SlaveAddr) {
 
 	// wait for bus to be free
-	while (I2C_GetSR1FlagStatus(pI2CHandle->pI2Cx, I2C_FLAG_BUSY));
+	while (I2C_GetSR2FlagStatus(pI2CHandle->pI2Cx, I2C_FLAG_BUSY));
 
 	I2C_GenerateStartCondition(pI2CHandle->pI2Cx);
 
