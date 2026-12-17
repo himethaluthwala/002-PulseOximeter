@@ -1,6 +1,6 @@
 # Bare-Metal Pulse Oximeter: STM32F407
 
-A pulse oximeter built on an **STM32F407 (ARM Cortex-M4)** with **no HAL, no CubeMX code and no vendor libraries**. Every layer, from the memory-mapped register definitions to the sensor and display drivers, is written from scratch in C against the reference manual and the component datasheets.
+A pulse oximeter built on an **STM32F407 (ARM Cortex-M4)** with **no HAL, no CubeMX code and no vendor libraries**. Every layer is written from scratch in C against the reference manual and the component datasheets.
 
 The device reads raw red and infrared photoplethysmography (PPG) samples from a **MAX30102** optical sensor over **I2C**, estimates blood-oxygen saturation (SpO2) with integer-only signal processing, and displays the result on an **SSD1306 128×64 OLED** over **SPI**.
 
@@ -71,7 +71,7 @@ The firmware is layered so that each level depends only on the one below it:
 - **Handle + config structs.** Each peripheral and device is described by a `*_Handle_t` holding a pointer to its register block and a `*_Config_t` with user settings, the same idea as vendor HALs, implemented independently. The device drivers compose lower-level handles; for example `MAX30102_Handle_t` owns an `I2C_Handle_t`, and `SSD1306_Handle_t` owns an `SPI_Handle_t` plus its control-pin `GPIO_Handle_t`s.
 - **Register-map structs over raw pointers.** Peripherals are accessed through `volatile` struct overlays (`GPIO_RegDef_t`, `SPI_RegDef_t`, `I2C_RegDef_t`, …) placed at their base addresses.
 - **Encapsulation with `static`.** Internal helpers such as `ReadRegister`, `ReadSample`, `MovingAverageFilter`, `BufferDrawChar` and the I2C start/address-phase routines are file-scoped. Only the public API is exported in the headers.
-- **Event callbacks.** The interrupt-driven SPI and I²C paths report completion and errors through `*_ApplicationEventCallback` hooks, which keeps the drivers independent of the application.
+- **Event callbacks.** The interrupt-driven SPI and I2C paths report completion and errors through `*_ApplicationEventCallback` hooks, which keeps the drivers independent of the application.
 
 ---
 
@@ -96,7 +96,7 @@ The firmware is layered so that each level depends only on the one below it:
 
 ### MAX30102 (`max30102_driver.c`)
 - Verifies the part ID, issues a soft reset and polls until the reset bit clears.
-- Configures the FIFO (4-sample on-chip averaging, rollover enabled), SpO₂ mode, 100 Hz sample rate, 411 µs pulse width (18-bit resolution) and LED currents.
+- Configures the FIFO (4-sample on-chip averaging, rollover enabled), SpO2 mode, 100 Hz sample rate, 411 µs pulse width (18-bit resolution) and LED currents.
 - **FIFO reads:** computes the number of pending samples from the hardware read/write pointers, including **wrap-around in the 32-entry circular FIFO**. It then burst-reads 6 bytes per sample and unpacks two **18-bit** values (red and IR) from 3 bytes each.
 - Keeps a **sliding window of 100 samples** (about 1 second) per channel. Older samples shift out as new ones arrive.
 
@@ -123,7 +123,7 @@ SpO2 is estimated with the standard **ratio-of-ratios** method. Oxygenated and d
 
 All of this runs in **fixed-point integer arithmetic**. Intermediate ratios are scaled by 10^4 and 10^2 to keep precision without using the FPU, and divide-by-zero cases are guarded.
 
-> **Disclaimer:** this is an educational project and **not a medical device**. The linear calibration is a common empirical approximation and has not been checked against a reference oximeter.
+> **Disclaimer:** this is **not a medical device**. The linear calibration is a common empirical approximation and has not been checked against a reference oximeter.
 
 ---
 
